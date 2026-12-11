@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>オーダー編成シミュレーター</title>
+<style>
+* {
+box-sizing: border-box;
+user-select: none;
+-webkit-user-select: none;
+-webkit-tap-highlight-color: transparent;
+margin: 0;
+padding: 0;
+font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", sans-serif;
+}
+
+html, body {
+width: 100%;
+height: 100dvh;
+overflow: hidden;
+background: #1b241d;
+color: #fff;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+
+/* 画面切替タブ */
+.app-tabs {
+width: 100%;
+max-width: 960px;
+height: 38px;
+flex-shrink: 0;
+display: flex;
+background: #111612;
+border-bottom: 2px solid #3c5740;
+}
+.app-tab-btn {
+flex: 1;
+height: 100%;
+font-size: 13px;
+font-weight: bold;
+border: none;
+background: #1a231c;
+color: #9ab39e;
+cursor: pointer;
+touch-action: manipulation;
+}
+.app-tab-btn.active {
+background: #2b6e31;
+color: #fff;
+border-bottom: 3px solid #ffe600;
+}
+
+/* ==================== オーダー編成画面（1画面フィット） ==================== */
+#order-view {
+width: 100%;
+max-width: 960px;
+flex: 1;
+min-height: 0;
+background: linear-gradient(180deg, #2b7a33 0%, #1f5e25 65%, #378c2e 100%);
+padding: 4px 5px;
+display: flex;
+flex-direction: column;
+gap: 4px;
+overflow: hidden;
+}
+
+/* 上部エリア */
+.top-box {
+width: 100%;
+height: 114px;
+flex-shrink: 0;
+background: rgba(10, 32, 14, 0.55);
+border: 1.5px solid #6ab070;
+border-radius: 5px;
+padding: 4px 6px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+overflow: hidden;
+}
+
+.top-default-view {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+}
+
+/* ミニグラウンド */
+.field-box {
+position: relative;
+width: 118px;
+height: 102px;
+background: #2c8a32;
+border: 1.5px solid #9be09f;
+border-radius: 4px;
+overflow: hidden;
+flex-shrink: 0;
+}
+.field-infield-dirt {
+position: absolute;
+width: 68px;
+height: 68px;
+background: #c89662;
+transform: rotate(45deg);
+bottom: -21px;
+left: 23px;
+border: 1.5px solid #f5f5f5;
+}
+.field-infield-grass {
+position: absolute;
+width: 38px;
+height: 38px;
+background: #2c8a32;
+transform: rotate(45deg);
+bottom: -6px;
+left: 38px;
+}
+.field-apt-pin {
+position: absolute;
+width: 18px;
+height: 18px;
+border-radius: 50%;
+background: #1b261d;
+border: 1.5px solid #ffe600;
+font-size: 10px;
+font-weight: bold;
+display: flex;
+align-items: center;
+justify-content: center;
+transform: translate(-50%, -50%);
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+.field-apt-pin.low-apt {
+border-color: #ff4d4d;
+}
+
+/* 上部右側ボタン群（大きく押しやすいサイズ） */
+.top-actions {
+display: flex;
+flex-direction: column;
+align-items: stretch;
+justify-content: center;
+gap: 6px;
+flex: 1;
+max-width: 240px;
+}
+.top-actions-row {
+display: flex;
+justify-content: flex-end;
+gap: 6px;
+}
+.top-actions-row .ui-btn {
+flex: 1;
+text-align: center;
+}
+.ui-btn {
+padding: 8px 11px;
+font-size: 13px;
+font-weight: bold;
+border-radius: 6px;
+border: 2px solid #ffffff;
+background: linear-gradient(180deg, #4b5c4d, #273329);
+color: #ffffff;
+cursor: pointer;
+box-shadow: 0 2px 4px rgba(0,0,0,0.45);
+touch-action: manipulation;
+white-space: nowrap;
+}
+.ui-btn:active {
+transform: translateY(1px);
+}
+.ui-btn.btn-save {
+background: linear-gradient(180deg, #39a845, #1e6926);
+}
+.ui-btn.btn-reset {
+background: linear-gradient(180deg, #e04836, #992214);
+}
+.ui-btn.btn-active {
+background: linear-gradient(180deg, #ffd400, #c49200);
+color: #111;
+}
+
+/* 選手詳細カード（1枚または2枚並び） */
+.cards-area {
+display: none;
+width: 100%;
+height: 100%;
+gap: 4px;
+}
+.cards-area.show {
+display: flex;
+}
+.detail-card {
+flex: 1;
+min-width: 0;
+height: 100%;
+background: #f4f6f5;
+color: #111;
+border: 1.5px solid #2b4c7e;
+border-radius: 5px;
+padding: 3px 5px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+font-size: 10px;
+}
+.detail-card.solo {
+max-width: 480px;
+}
+.card-top-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+border-bottom: 1px solid #cbd5e1;
+padding-bottom: 1px;
+gap: 3px;
+}
+.card-badge-hand {
+background: #2563eb;
+color: #fff;
+padding: 0 4px;
+border-radius: 2px;
+font-size: 9px;
+font-weight: bold;
+white-space: nowrap;
+}
+.card-player-name {
+font-size: 11px;
+font-weight: bold;
+color: #0f172a;
+flex: 1;
+min-height: 14px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.card-main-row {
+display: flex;
+gap: 4px;
+align-items: center;
+flex: 1;
+min-height: 0;
+padding-top: 2px;
+}
+
+/* カード内ダイヤモンド */
+.diamond-box {
+position: relative;
+width: 68px;
+height: 68px;
+background: #2c8a32;
+border: 1px solid #1b4d1e;
+border-radius: 3px;
+flex-shrink: 0;
+}
+.diamond-pos {
+position: absolute;
+font-size: 8px;
+font-weight: bold;
+transform: translate(-50%, -50%);
+background: rgba(0,0,0,0.65);
+padding: 0 1px;
+border-radius: 2px;
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+
+/* カード内変化球図 */
+.break-box {
+position: relative;
+width: 68px;
+height: 68px;
+background: #e2e8f0;
+border: 1px solid #475569;
+border-radius: 3px;
+flex-shrink: 0;
+}
+.break-ball {
+position: absolute;
+left: 50%;
+top: 32%;
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: #fff;
+border: 1.5px solid #dc2626;
+transform: translate(-50%, -50%);
+}
+.break-num {
+position: absolute;
+font-size: 9px;
+font-weight: bold;
+transform: translate(-50%, -50%);
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+
+.card-right-info {
+flex: 1;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 2px;
+}
+.card-stat-strip {
+display: flex;
+gap: 3px;
+background: #e2e8f0;
+padding: 1px 3px;
+border-radius: 3px;
+}
+.card-stat-cell {
+display: flex;
+flex-direction: column;
+align-items: center;
+min-width: 16px;
+}
+.card-stat-label {
+font-size: 8px;
+color: #334155;
+font-weight: bold;
+line-height: 1;
+}
+.card-stat-val {
+font-size: 10px;
+font-weight: bold;
+line-height: 1.1;
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+.card-sub-strip {
+display: flex;
+gap: 5px;
+font-size: 9px;
+font-weight: bold;
+color: #1e293b;
+line-height: 1.1;
+}
+.card-trait-box {
+background: #fff;
+border: 1px solid #cbd5e1;
+border-radius: 2px;
+padding: 1px 3px;
+font-size: 9px;
+color: #0f172a;
+height: 15px;
+line-height: 13px;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+/* 2カラムリスト */
+.columns-wrap {
+flex: 1;
+min-height: 0;
+display: flex;
+gap: 4px;
+align-items: stretch;
+}
+.list-panel {
+background: rgba(16, 38, 20, 0.88);
+border: 1.5px solid #74b87a;
+border-radius: 5px;
+padding: 2px 3px;
+min-width: 0;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.starter-col { flex: 1.36; }
+.bench-col { flex: 0.92; }
+
+.col-header {
+height: 18px;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+font-size: 9px;
+font-weight: bold;
+color: #d9f2dc;
+padding: 0 1px;
+border-bottom: 1px solid #487a4d;
+}
+.ch-idx { width: 12px; text-align: center; }
+.ch-hand { width: 14px; text-align: center; }
+.ch-name { flex: 1; min-width: 0; }
+.ch-nums { display: flex; gap: 1px; }
+.ch-num-col { width: 14px; text-align: center; line-height: 0.95; font-size: 8px; }
+.ch-def { width: 32px; text-align: center; margin-left: 2px; }
+
+#starter-rows, #bench-rows {
+flex: 1;
+min-height: 0;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+gap: 2px;
+padding-top: 2px;
+}
+
+.player-line {
+flex: 1;
+min-height: 22px;
+max-height: 44px;
+display: flex;
+align-items: center;
+padding: 0 2px;
+background: linear-gradient(180deg, #e8ece9, #cfd6d1);
+color: #111;
+border: 1px solid #4d6b52;
+border-radius: 4px;
+cursor: grab;
+touch-action: none;
+position: relative;
+}
+.player-line:active { cursor: grabbing; }
+.player-line.is-selected {
+border: 1.5px solid #ff9900;
+background: linear-gradient(180deg, #fff5cc, #ffe680);
+}
+.player-line.is-drop-target {
+border: 1.5px solid #00aaff;
+background: linear-gradient(180deg, #d6f3ff, #a8e4ff);
+}
+
+.line-order {
+width: 12px;
+font-size: 11px;
+font-weight: bold;
+color: #1e3a8a;
+text-align: center;
+flex-shrink: 0;
+}
+.line-hand {
+width: 14px;
+height: 14px;
+line-height: 14px;
+text-align: center;
+font-size: 9px;
+font-weight: bold;
+color: #fff;
+border-radius: 2px;
+margin-right: 2px;
+flex-shrink: 0;
+}
+.hand-right { background: #7c3aed; }
+.hand-left { background: #dc2626; }
+.hand-both { background: #059669; }
+
+.line-name-col {
+flex: 1;
+display: flex;
+flex-direction: column;
+justify-content: center;
+overflow: hidden;
+min-width: 16px;
+}
+.line-name {
+font-size: 11px;
+font-weight: bold;
+color: #0f172a;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+min-height: 13px;
+line-height: 1.1;
+}
+.line-catcher-warn {
+font-size: 7px;
+font-weight: bold;
+color: #dc2626;
+line-height: 1;
+}
+
+.line-stats {
+display: flex;
+gap: 1px;
+align-items: center;
+flex-shrink: 0;
+}
+.num-val {
+width: 14px;
+text-align: center;
+font-size: 11px;
+font-weight: bold;
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+
+.def-apt-group {
+display: flex;
+gap: 1px;
+align-items: center;
+flex-shrink: 0;
+}
+.def-apt-val {
+width: 11px;
+text-align: center;
+font-size: 10px;
+font-weight: bold;
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+
+/* 守備位置バッジ（押しやすい大きさに拡大） */
+.pos-tag {
+width: 30px;
+height: 28px;
+margin-left: 2px;
+border-radius: 5px;
+font-size: 13px;
+font-weight: bold;
+color: #fff;
+border: 1.5px solid #1e293b;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+flex-shrink: 0;
+touch-action: none;
+cursor: grab;
+}
+.pos-tag:active { cursor: grabbing; }
+.tag-p { background: #dc2626; }
+.tag-c { background: #2563eb; }
+.tag-if { background: #ea580c; }
+.tag-of { background: #16a34a; }
+.pos-tag.pos-sel {
+outline: 2px solid #ffe600;
+transform: scale(1.05);
+}
+.pos-tag.pos-drop {
+outline: 2px solid #00aaff;
+background: #0284c7;
+transform: scale(1.08);
+}
+.alert-dot {
+position: absolute;
+top: -4px;
+right: -3px;
+width: 12px;
+height: 12px;
+border-radius: 50%;
+font-size: 9px;
+font-weight: bold;
+display: flex;
+align-items: center;
+justify-content: center;
+border: 1px solid #000;
+line-height: 1;
+}
+.dot-warn { background: #ffe600; color: #000; }
+.dot-danger { background: #ff1e38; color: #fff; }
+
+/* 下部バー（大きめのボタンを配置） */
+.footer-bar {
+height: 40px;
+flex-shrink: 0;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+}
+.footer-bar .ui-btn {
+padding: 8px 14px;
+font-size: 13px;
+}
+.footer-right {
+display: flex;
+gap: 8px;
+align-items: center;
+}
+
+/* ドラッグゴースト */
+#floating-ghost {
+position: fixed;
+display: none;
+pointer-events: none;
+z-index: 9999;
+background: #1e293b;
+color: #fff;
+border: 2px solid #ffe600;
+border-radius: 6px;
+padding: 6px 12px;
+font-size: 13px;
+font-weight: bold;
+transform: translate(-50%, -130%);
+box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+
+/* ==================== 選手能力入力画面 ==================== */
+#editor-view {
+display: none;
+width: 100%;
+max-width: 960px;
+flex: 1;
+min-height: 0;
+overflow-y: auto;
+background: #1e242b;
+padding: 10px;
+}
+.editor-bar {
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 8px;
+background: #28303a;
+padding: 8px 10px;
+border-radius: 6px;
+margin-bottom: 10px;
+}
+.editor-bar select {
+padding: 8px 10px;
+background: #13171c;
+color: #fff;
+border: 1px solid #64748b;
+border-radius: 4px;
+font-size: 14px;
+min-width: 190px;
+max-width: 100%;
+}
+.editor-cards {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 10px;
+}
+.editor-box {
+background: #272e38;
+border: 1px solid #3f4a59;
+border-radius: 6px;
+padding: 10px;
+}
+.editor-box h3 {
+font-size: 13px;
+color: #ffe600;
+margin-bottom: 8px;
+padding-bottom: 4px;
+border-bottom: 1px solid #3f4a59;
+}
+.input-line {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 9px;
+}
+.input-line label {
+font-size: 12px;
+color: #e2e8f0;
+min-width: 76px;
+}
+.input-line input[type="text"],
+.input-line select {
+flex: 1;
+padding: 7px 8px;
+background: #13171c;
+color: #fff;
+border: 1px solid #64748b;
+border-radius: 4px;
+font-size: 14px;
+}
+.range-box {
+flex: 1;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.range-box input[type="range"] {
+flex: 1;
+height: 28px;
+accent-color: #a3e635;
+cursor: pointer;
+}
+.range-num {
+width: 26px;
+text-align: right;
+font-size: 13px;
+font-weight: bold;
+text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+</style>
+</head>
+<body>
+
+<div class="app-tabs">
+<button class="app-tab-btn active" id="tab-order-btn" onclick="switchView('order')">オーダー編成画面</button>
+<button class="app-tab-btn" id="tab-editor-btn" onclick="switchView('editor')">選手能力入力（スライダー）</button>
+</div>
+
+<!-- ==================== オーダー編成画面 ==================== -->
+<div id="order-view">
+<div class="top-box" id="top-box" onclick="resetCardSelection(event)">
+<div class="top-default-view" id="top-default-view">
+<div class="field-box" id="field-box">
+<div class="field-infield-dirt"></div>
+<div class="field-infield-grass"></div>
+</div>
+<div class="top-actions">
+<div class="top-actions-row">
+<button class="ui-btn btn-save" onclick="saveState(event)">保存</button>
+<button class="ui-btn btn-reset" onclick="resetState(event)">リセット</button>
+</div>
+<div class="top-actions-row">
+<button class="ui-btn" id="def-toggle-btn" onclick="toggleDefMode(event)">選手・守備交代</button>
+</div>
+</div>
+</div>
+
+<div class="cards-area" id="cards-area"></div>
+</div>
+
+<div class="columns-wrap">
+<div class="list-panel starter-col">
+<div class="col-header" id="starter-header"></div>
+<div id="starter-rows"></div>
+</div>
+
+<div class="list-panel bench-col">
+<div class="col-header" id="bench-header"></div>
+<div id="bench-rows"></div>
+</div>
+</div>
+
+<div class="footer-bar">
+<button class="ui-btn" onclick="dummyBtn()">↩ 戻る</button>
+<div class="footer-right">
+<button class="ui-btn btn-active" id="mode-fielder-btn" onclick="changeListMode('fielder')">野手</button>
+<button class="ui-btn" id="mode-pitcher-btn" onclick="changeListMode('pitcher')">投手</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== 選手能力入力画面 ==================== -->
+<div id="editor-view">
+<div class="editor-bar">
+<div>
+<span style="font-size:12px; color:#cbd5e1; margin-right:6px;">対象選手：</span>
+<select id="editor-select" onchange="renderEditorForm()"></select>
+</div>
+<div style="display:flex; gap:6px;">
+<button class="ui-btn btn-save" onclick="saveState()">保存</button>
+<button class="ui-btn" onclick="switchView('order')">オーダー画面へ</button>
+</div>
+</div>
+<div class="editor-cards" id="editor-cards"></div>
+</div>
+
+<div id="floating-ghost"></div>
+
+<script>
+// 1〜5: 薄紫系, 6: 黄緑系, 7: 黄色系, 8: オレンジ系, 9: 赤〜朱色系, 10: 赤〜オレンジ目立つ表示
+function getStatColor(val) {
+if (val === '-' || val === 0 || val === null || val === undefined) return '#64748b';
+const n = Number(val);
+if (n <= 5) return '#c4b5fd';
+if (n === 6) return '#a3e635';
+if (n === 7) return '#facc15';
+if (n === 8) return '#fb923c';
+if (n === 9) return '#ef4444';
+return '#ff3b1f';
+}
+
+const DEF_POSITIONS = ['P', '捕', '一', '二', '三', '遊', '左', '中', '右'];
+
+const FIELD_COORDS = {
+'P': { left: '50%', top: '62%' },
+'捕': { left: '50%', top: '86%' },
+'一': { left: '72%', top: '58%' },
+'二': { left: '62%', top: '42%' },
+'三': { left: '28%', top: '58%' },
+'遊': { left: '38%', top: '42%' },
+'左': { left: '20%', top: '24%' },
+'中': { left: '50%', top: '16%' },
+'右': { left: '80%', top: '24%' }
+};
+
+function makeBlankPlayer(id) {
+return {
+id,
+name: '',
+throwHand: '右',
+batHand: '右',
+power: 1,
+hit: 1,
+contact: 1,
+speed: 1,
+catchAbility: 1,
+armStrength: 1,
+aptitude: {
+'P': 1, '捕': 1, '一': 1, '二': 1, '三': 1, '遊': 1, '左': 1, '中': 1, '右': 1
+},
+pitchForm: 'オーバースロー',
+velocity: 1,
+control: 1,
+stamina: 1,
+breaking: {
+left: 1,
+downLeft: 1,
+down: 1,
+downRight: 1,
+right: 1
+},
+traitText: ''
+};
+}
+
+function makeInitialData() {
+const players = [];
+for (let i = 0; i < 21; i++) {
+players.push(makeBlankPlayer('player_' + i));
+}
+const initialPos = ['P', '捕', '一', '二', '三', '遊', '左', '中', '右'];
+return {
+players,
+starters: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+starterPos: initialPos,
+benchFielders: [9, 10, 11, 12, 13, 14, 15, 16],
+benchPitchers: [17, 18, 19, 20]
+};
+}
+
+let data = loadSavedData() || makeInitialData();
+let listMode = 'fielder';
+let defMode = false;
+let selectedSlot = null;
+let selectedPosIdx = null;
+let displayedCards = [];
+let pointerDrag = null;
+let longPressTimer = null;
+
+function loadSavedData() {
+try {
+const raw = localStorage.getItem('order_sim_v7');
+return raw ? JSON.parse(raw) : null;
+} catch (err) {
+return null;
+}
+}
+
+function saveState(e) {
+if (e) e.stopPropagation();
+localStorage.setItem('order_sim_v7', JSON.stringify(data));
+alert('保存しました。');
+}
+
+function resetState(e) {
+if (e) e.stopPropagation();
+if (!confirm('名前空白・全数値1の初期状態に戻しますか？')) return;
+data = makeInitialData();
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+localStorage.removeItem('order_sim_v7');
+renderOrderView();
+}
+
+function dummyBtn() {}
+
+function switchView(view) {
+document.getElementById('tab-order-btn').classList.toggle('active', view === 'order');
+document.getElementById('tab-editor-btn').classList.toggle('active', view === 'editor');
+document.getElementById('order-view').style.display = view === 'order' ? 'flex' : 'none';
+document.getElementById('editor-view').style.display = view === 'editor' ? 'block' : 'none';
+if (view === 'editor') {
+populateEditorOptions();
+renderEditorForm();
+} else {
+renderOrderView();
+}
+}
+
+function toggleDefMode(e) {
+if (e) e.stopPropagation();
+defMode = !defMode;
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+document.getElementById('def-toggle-btn').classList.toggle('btn-active', defMode);
+renderOrderView();
+}
+
+function changeListMode(mode) {
+listMode = mode;
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+document.getElementById('mode-fielder-btn').classList.toggle('btn-active', mode === 'fielder');
+document.getElementById('mode-pitcher-btn').classList.toggle('btn-active', mode === 'pitcher');
+renderOrderView();
+}
+
+function resetCardSelection(e) {
+if (e && e.target.closest('.ui-btn')) return;
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+renderOrderView();
+}
+
+function renderOrderView() {
+renderTopSection();
+renderStarterRows();
+renderBenchRows();
+}
+
+function renderTopSection() {
+const defView = document.getElementById('top-default-view');
+const cardsArea = document.getElementById('cards-area');
+
+if (displayedCards.length > 0) {
+defView.style.display = 'none';
+cardsArea.classList.add('show');
+cardsArea.innerHTML = displayedCards.map(p => createCardMarkup(p, displayedCards.length === 1)).join('');
+} else {
+defView.style.display = 'flex';
+cardsArea.classList.remove('show');
+cardsArea.innerHTML = '';
+renderMiniFieldPins();
+}
+}
+
+function renderMiniFieldPins() {
+const box = document.getElementById('field-box');
+box.querySelectorAll('.field-apt-pin').forEach(el => el.remove());
+
+data.starterPos.forEach((pos, idx) => {
+const p = data.players[data.starters[idx]];
+const aptVal = p.aptitude[pos];
+const coord = FIELD_COORDS[pos];
+const pin = document.createElement('div');
+pin.className = 'field-apt-pin' + ((aptVal === 0 || aptVal <= 4) ? ' low-apt' : '');
+pin.style.left = coord.left;
+pin.style.top = coord.top;
+pin.style.color = getStatColor(aptVal);
+pin.textContent = aptVal === 0 ? '-' : aptVal;
+box.appendChild(pin);
+});
+}
+
+function createCardMarkup(p, isSolo) {
+const isPitcherView = (listMode === 'pitcher');
+const nameText = esc(p.name || '');
+
+if (isPitcherView) {
+const br = p.breaking;
+return `
+<div class="detail-card ${isSolo ? 'solo' : ''}">
+<div class="card-top-bar">
+<span class="card-badge-hand">${p.throwHand}投${p.batHand}打 / ${esc(p.pitchForm)}</span>
+<span class="card-player-name">${nameText}</span>
+</div>
+<div class="card-main-row">
+<div class="break-box">
+<div class="break-ball"></div>
+<span class="break-num" style="left:18%; top:32%; color:${getStatColor(br.left)}">${br.left || '-'}</span>
+<span class="break-num" style="left:26%; top:72%; color:${getStatColor(br.downLeft)}">${br.downLeft || '-'}</span>
+<span class="break-num" style="left:50%; top:82%; color:${getStatColor(br.down)}">${br.down || '-'}</span>
+<span class="break-num" style="left:74%; top:72%; color:${getStatColor(br.downRight)}">${br.downRight || '-'}</span>
+<span class="break-num" style="left:82%; top:32%; color:${getStatColor(br.right)}">${br.right || '-'}</span>
+</div>
+<div class="card-right-info">
+<div class="card-stat-strip">
+<div class="card-stat-cell"><span class="card-stat-label">球速</span><span class="card-stat-val" style="color:${getStatColor(p.velocity)}">${p.velocity}</span></div>
+<div class="card-stat-cell"><span class="card-stat-label">コン</span><span class="card-stat-val" style="color:${getStatColor(p.control)}">${p.control}</span></div>
+<div class="card-stat-cell"><span class="card-stat-label">スタ</span><span class="card-stat-val" style="color:${getStatColor(p.stamina)}">${p.stamina}</span></div>
+</div>
+<div class="card-trait-box">${esc(p.traitText)}</div>
+</div>
+</div>
+</div>
+`;
+}
+
+const posMap = {
+'中': 'left:50%; top:15%;',
+'左': 'left:18%; top:26%;',
+'右': 'left:82%; top:26%;',
+'遊': 'left:34%; top:44%;',
+'二': 'left:66%; top:44%;',
+'三': 'left:22%; top:62%;',
+'一': 'left:78%; top:62%;',
+'P': 'left:50%; top:60%;',
+'捕': 'left:50%; top:86%;'
+};
+const diamondItems = Object.keys(posMap).map(pos => {
+const v = p.aptitude[pos];
+return `<span class="diamond-pos" style="${posMap[pos]} color:${getStatColor(v)}">${pos}${v === 0 ? '-' : v}</span>`;
+}).join('');
+
+return `
+<div class="detail-card ${isSolo ? 'solo' : ''}">
+<div class="card-top-bar">
+<span class="card-badge-hand">${p.throwHand}投${p.batHand}打</span>
+<span class="card-player-name">${nameText}</span>
+</div>
+<div class="card-main-row">
+<div class="diamond-box">${diamondItems}</div>
+<div class="card-right-info">
+<div class="card-stat-strip">
+<div class="card-stat-cell"><span class="card-stat-label">長打</span><span class="card-stat-val" style="color:${getStatColor(p.power)}">${p.power}</span></div>
+<div class="card-stat-cell"><span class="card-stat-label">ヒ</span><span class="card-stat-val" style="color:${getStatColor(p.hit)}">${p.hit}</span></div>
+<div class="card-stat-cell"><span class="card-stat-label">巧打</span><span class="card-stat-val" style="color:${getStatColor(p.contact)}">${p.contact}</span></div>
+<div class="card-stat-cell"><span class="card-stat-label">足</span><span class="card-stat-val" style="color:${getStatColor(p.speed)}">${p.speed}</span></div>
+</div>
+<div class="card-sub-strip">
+<span>キャッチ <span style="color:${getStatColor(p.catchAbility)}; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">${p.catchAbility}</span></span>
+<span>肩力 <span style="color:${getStatColor(p.armStrength)}; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;">${p.armStrength}</span></span>
+</div>
+<div class="card-trait-box">${esc(p.traitText)}</div>
+</div>
+</div>
+</div>
+`;
+}
+
+function getPosTagClass(pos) {
+if (pos === 'P') return 'tag-p';
+if (pos === '捕') return 'tag-c';
+if (['一', '二', '三', '遊'].includes(pos)) return 'tag-if';
+return 'tag-of';
+}
+
+function renderStarterRows() {
+const header = document.getElementById('starter-header');
+const container = document.getElementById('starter-rows');
+
+if (defMode) {
+header.innerHTML = `
+<span class="ch-idx">打</span>
+<span class="ch-hand"></span>
+<span class="ch-name">スタメン</span>
+<div class="ch-nums">
+<span class="ch-num-col" style="width:11px">P</span>
+<span class="ch-num-col" style="width:11px">捕</span>
+<span class="ch-num-col" style="width:11px">一</span>
+<span class="ch-num-col" style="width:11px">二</span>
+<span class="ch-num-col" style="width:11px">三</span>
+<span class="ch-num-col" style="width:11px">遊</span>
+<span class="ch-num-col" style="width:11px">外</span>
+</div>
+<span class="ch-def">守備</span>
+`;
+} else if (listMode === 'pitcher') {
+header.innerHTML = `
+<span class="ch-idx">打</span>
+<span class="ch-hand"></span>
+<span class="ch-name">スタメン</span>
+<div class="ch-nums">
+<span class="ch-num-col">コ<br>ン</span>
+<span class="ch-num-col">ス<br>タ</span>
+</div>
+<span class="ch-def">守備</span>
+`;
+} else {
+header.innerHTML = `
+<span class="ch-idx">打</span>
+<span class="ch-hand"></span>
+<span class="ch-name">スタメン</span>
+<div class="ch-nums">
+<span class="ch-num-col">長</span>
+<span class="ch-num-col">ヒ</span>
+<span class="ch-num-col">巧</span>
+<span class="ch-num-col">足</span>
+</div>
+<span class="ch-def">守備</span>
+`;
+}
+
+container.innerHTML = '';
+data.starters.forEach((pIdx, idx) => {
+const p = data.players[pIdx];
+const pos = data.starterPos[idx];
+const aptVal = p.aptitude[pos];
+const isSel = selectedSlot && selectedSlot.area === 'starter' && selectedSlot.index === idx;
+const isPosSel = selectedPosIdx === idx;
+
+const line = document.createElement('div');
+line.className = 'player-line' + (isSel ? ' is-selected' : '');
+line.dataset.area = 'starter';
+line.dataset.index = idx;
+
+const handCls = p.batHand === '左' ? 'hand-left' : (p.batHand === '両' ? 'hand-both' : 'hand-right');
+const catcherWarn = (pos === '捕' && aptVal <= 4);
+
+let statsPart = '';
+if (defMode) {
+const ofVal = Math.max(p.aptitude['左'], p.aptitude['中'], p.aptitude['右']);
+const arr = [p.aptitude['P'], p.aptitude['捕'], p.aptitude['一'], p.aptitude['二'], p.aptitude['三'], p.aptitude['遊'], ofVal];
+statsPart = `<div class="def-apt-group">` + arr.map(v =>
+`<span class="def-apt-val" style="color:${getStatColor(v)}">${v === 0 ? '-' : v}</span>`
+).join('') + `</div>`;
+} else if (listMode === 'pitcher') {
+statsPart = `
+<div class="line-stats">
+<span class="num-val" style="color:${getStatColor(p.control)}">${p.control}</span>
+<span class="num-val" style="color:${getStatColor(p.stamina)}">${p.stamina}</span>
+</div>
+`;
+} else {
+statsPart = `
+<div class="line-stats">
+<span class="num-val" style="color:${getStatColor(p.power)}">${p.power}</span>
+<span class="num-val" style="color:${getStatColor(p.hit)}">${p.hit}</span>
+<span class="num-val" style="color:${getStatColor(p.contact)}">${p.contact}</span>
+<span class="num-val" style="color:${getStatColor(p.speed)}">${p.speed}</span>
+</div>
+`;
+}
+
+let alertPart = '';
+if (aptVal === 0) alertPart = `<span class="alert-dot dot-danger">!</span>`;
+else if (aptVal <= 4) alertPart = `<span class="alert-dot dot-warn">!</span>`;
+
+line.innerHTML = `
+<span class="line-order">${idx + 1}</span>
+<span class="line-hand ${handCls}">${p.batHand}</span>
+<div class="line-name-col">
+<span class="line-name">${esc(p.name)}</span>
+${catcherWarn ? '<span class="line-catcher-warn">捕手適性低い</span>' : ''}
+</div>
+${statsPart}
+<div class="pos-tag ${getPosTagClass(pos)} ${isPosSel ? 'pos-sel' : ''}">
+${pos}
+${alertPart}
+</div>
+`;
+
+bindPointerHandlers(line, 'starter', idx);
+container.appendChild(line);
+});
+}
+
+function renderBenchRows() {
+const header = document.getElementById('bench-header');
+const container = document.getElementById('bench-rows');
+
+if (listMode === 'pitcher') {
+header.innerHTML = `
+<span class="ch-hand"></span>
+<span class="ch-name">控え投手</span>
+<div class="ch-nums">
+<span class="ch-num-col">コ<br>ン</span>
+<span class="ch-num-col">ス<br>タ</span>
+</div>
+`;
+container.innerHTML = '';
+data.benchPitchers.forEach((pIdx, idx) => {
+const p = data.players[pIdx];
+const isSel = selectedSlot && selectedSlot.area === 'benchP' && selectedSlot.index === idx;
+const line = document.createElement('div');
+line.className = 'player-line' + (isSel ? ' is-selected' : '');
+line.dataset.area = 'benchP';
+line.dataset.index = idx;
+
+const handCls = p.throwHand === '左' ? 'hand-left' : 'hand-right';
+line.innerHTML = `
+<span class="line-hand ${handCls}">${p.throwHand}</span>
+<div class="line-name-col">
+<span class="line-name">${esc(p.name)}</span>
+</div>
+<div class="line-stats">
+<span class="num-val" style="color:${getStatColor(p.control)}">${p.control}</span>
+<span class="num-val" style="color:${getStatColor(p.stamina)}">${p.stamina}</span>
+</div>
+`;
+bindPointerHandlers(line, 'benchP', idx);
+container.appendChild(line);
+});
+} else {
+header.innerHTML = `
+<span class="ch-hand"></span>
+<span class="ch-name">控え野手</span>
+<div class="ch-nums">
+<span class="ch-num-col">長</span>
+<span class="ch-num-col">ヒ</span>
+<span class="ch-num-col">巧</span>
+<span class="ch-num-col">足</span>
+</div>
+`;
+container.innerHTML = '';
+data.benchFielders.forEach((pIdx, idx) => {
+const p = data.players[pIdx];
+const isSel = selectedSlot && selectedSlot.area === 'benchF' && selectedSlot.index === idx;
+const line = document.createElement('div');
+line.className = 'player-line' + (isSel ? ' is-selected' : '');
+line.dataset.area = 'benchF';
+line.dataset.index = idx;
+
+const handCls = p.batHand === '左' ? 'hand-left' : (p.batHand === '両' ? 'hand-both' : 'hand-right');
+line.innerHTML = `
+<span class="line-hand ${handCls}">${p.batHand}</span>
+<div class="line-name-col">
+<span class="line-name">${esc(p.name)}</span>
+</div>
+<div class="line-stats">
+<span class="num-val" style="color:${getStatColor(p.power)}">${p.power}</span>
+<span class="num-val" style="color:${getStatColor(p.hit)}">${p.hit}</span>
+<span class="num-val" style="color:${getStatColor(p.contact)}">${p.contact}</span>
+<span class="num-val" style="color:${getStatColor(p.speed)}">${p.speed}</span>
+</div>
+`;
+bindPointerHandlers(line, 'benchF', idx);
+container.appendChild(line);
+});
+}
+}
+
+function getPlayerAtSlot(area, index) {
+if (area === 'starter') return data.players[data.starters[index]];
+if (area === 'benchF') return data.players[data.benchFielders[index]];
+return data.players[data.benchPitchers[index]];
+}
+
+function exchangeSlotsWithPos(a, b) {
+if (a.area === b.area && a.index === b.index) return;
+const pickArray = (area) => {
+if (area === 'starter') return data.starters;
+if (area === 'benchF') return data.benchFielders;
+return data.benchPitchers;
+};
+const arrA = pickArray(a.area);
+const arrB = pickArray(b.area);
+const tempPlayer = arrA[a.index];
+arrA[a.index] = arrB[b.index];
+arrB[b.index] = tempPlayer;
+
+if (a.area === 'starter' && b.area === 'starter') {
+const tempPos = data.starterPos[a.index];
+data.starterPos[a.index] = data.starterPos[b.index];
+data.starterPos[b.index] = tempPos;
+}
+}
+
+function exchangePositionsOnly(idxA, idxB) {
+if (idxA === idxB) return;
+const temp = data.starterPos[idxA];
+data.starterPos[idxA] = data.starterPos[idxB];
+data.starterPos[idxB] = temp;
+}
+
+function clearLongPressTimer() {
+if (longPressTimer) {
+clearTimeout(longPressTimer);
+longPressTimer = null;
+}
+}
+
+function bindPointerHandlers(rowEl, area, index) {
+rowEl.addEventListener('pointerdown', (e) => {
+if (e.button !== 0 && e.pointerType === 'mouse') return;
+const hitTag = e.target.closest('.pos-tag');
+const posBadgeAction = (area === 'starter' && hitTag !== null);
+
+pointerDrag = {
+startX: e.clientX,
+startY: e.clientY,
+dragging: false,
+longPressed: false,
+posBadgeAction,
+slot: { area, index },
+posIdx: posBadgeAction ? index : null,
+target: null
+};
+
+clearLongPressTimer();
+longPressTimer = setTimeout(() => {
+if (pointerDrag && !pointerDrag.dragging) {
+pointerDrag.longPressed = true;
+selectedSlot = { area, index };
+selectedPosIdx = null;
+displayedCards = [getPlayerAtSlot(area, index)];
+renderOrderView();
+}
+}, 350);
+});
+}
+
+window.addEventListener('pointermove', (e) => {
+if (!pointerDrag) return;
+const dist = Math.hypot(e.clientX - pointerDrag.startX, e.clientY - pointerDrag.startY);
+if (!pointerDrag.dragging && dist > 6) {
+clearLongPressTimer();
+pointerDrag.dragging = true;
+const ghost = document.getElementById('floating-ghost');
+if (pointerDrag.posBadgeAction) {
+ghost.textContent = '守備のみ: ' + data.starterPos[pointerDrag.posIdx];
+} else {
+const p = getPlayerAtSlot(pointerDrag.slot.area, pointerDrag.slot.index);
+const posLabel = (pointerDrag.slot.area === 'starter') ? ` [${data.starterPos[pointerDrag.slot.index]}]` : '';
+ghost.textContent = (p.name || '選手') + posLabel;
+}
+ghost.style.display = 'block';
+}
+if (!pointerDrag.dragging) return;
+
+const ghost = document.getElementById('floating-ghost');
+ghost.style.left = e.clientX + 'px';
+ghost.style.top = e.clientY + 'px';
+
+document.querySelectorAll('.is-drop-target').forEach(el => el.classList.remove('is-drop-target'));
+document.querySelectorAll('.pos-drop').forEach(el => el.classList.remove('pos-drop'));
+
+const elBelow = document.elementFromPoint(e.clientX, e.clientY);
+if (!elBelow) return;
+
+if (pointerDrag.posBadgeAction) {
+const targetRow = elBelow.closest('.player-line[data-area="starter"]');
+if (targetRow) {
+const tIdx = Number(targetRow.dataset.index);
+const tag = targetRow.querySelector('.pos-tag');
+if (tag) tag.classList.add('pos-drop');
+pointerDrag.target = { kind: 'pos', index: tIdx };
+const p1 = getPlayerAtSlot('starter', pointerDrag.posIdx);
+const p2 = getPlayerAtSlot('starter', tIdx);
+displayedCards = (p1.id === p2.id) ? [p1] : [p1, p2];
+renderTopSection();
+} else {
+pointerDrag.target = null;
+}
+} else {
+const targetRow = elBelow.closest('.player-line');
+if (targetRow) {
+targetRow.classList.add('is-drop-target');
+const tSlot = { area: targetRow.dataset.area, index: Number(targetRow.dataset.index) };
+pointerDrag.target = { kind: 'player', slot: tSlot };
+const p1 = getPlayerAtSlot(pointerDrag.slot.area, pointerDrag.slot.index);
+const p2 = getPlayerAtSlot(tSlot.area, tSlot.index);
+displayedCards = (p1.id === p2.id) ? [p1] : [p1, p2];
+renderTopSection();
+} else {
+pointerDrag.target = null;
+}
+}
+});
+
+window.addEventListener('pointerup', () => {
+clearLongPressTimer();
+if (!pointerDrag) return;
+const ghost = document.getElementById('floating-ghost');
+ghost.style.display = 'none';
+document.querySelectorAll('.is-drop-target').forEach(el => el.classList.remove('is-drop-target'));
+document.querySelectorAll('.pos-drop').forEach(el => el.classList.remove('pos-drop'));
+
+if (pointerDrag.dragging) {
+if (pointerDrag.posBadgeAction && pointerDrag.target && pointerDrag.target.kind === 'pos') {
+exchangePositionsOnly(pointerDrag.posIdx, pointerDrag.target.index);
+} else if (!pointerDrag.posBadgeAction && pointerDrag.target && pointerDrag.target.kind === 'player') {
+exchangeSlotsWithPos(pointerDrag.slot, pointerDrag.target.slot);
+}
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+pointerDrag = null;
+renderOrderView();
+return;
+}
+
+if (pointerDrag.longPressed) {
+pointerDrag = null;
+return;
+}
+
+const src = pointerDrag.slot;
+const wasPosTag = pointerDrag.posBadgeAction;
+pointerDrag = null;
+
+if (wasPosTag) {
+if (selectedPosIdx === null) {
+selectedPosIdx = src.index;
+selectedSlot = null;
+displayedCards = [getPlayerAtSlot('starter', src.index)];
+} else if (selectedPosIdx === src.index) {
+selectedPosIdx = null;
+displayedCards = [];
+} else {
+const p1 = getPlayerAtSlot('starter', selectedPosIdx);
+const p2 = getPlayerAtSlot('starter', src.index);
+exchangePositionsOnly(selectedPosIdx, src.index);
+displayedCards = [p1, p2];
+selectedPosIdx = null;
+}
+renderOrderView();
+return;
+}
+
+if (!selectedSlot) {
+selectedSlot = src;
+selectedPosIdx = null;
+displayedCards = [getPlayerAtSlot(src.area, src.index)];
+} else if (selectedSlot.area === src.area && selectedSlot.index === src.index) {
+selectedSlot = null;
+displayedCards = [];
+} else {
+const p1 = getPlayerAtSlot(selectedSlot.area, selectedSlot.index);
+const p2 = getPlayerAtSlot(src.area, src.index);
+exchangeSlotsWithPos(selectedSlot, src);
+displayedCards = [p1, p2];
+selectedSlot = null;
+}
+renderOrderView();
+});
+
+window.addEventListener('pointercancel', () => {
+clearLongPressTimer();
+const ghost = document.getElementById('floating-ghost');
+ghost.style.display = 'none';
+pointerDrag = null;
+});
+
+function populateEditorOptions() {
+const sel = document.getElementById('editor-select');
+const prev = sel.value;
+sel.innerHTML = '';
+
+data.starters.forEach((pIdx, i) => {
+const p = data.players[pIdx];
+const opt = document.createElement('option');
+opt.value = pIdx;
+opt.textContent = `スタメン${i + 1} (${data.starterPos[i]}): ${p.name}`;
+sel.appendChild(opt);
+});
+data.benchFielders.forEach((pIdx, i) => {
+const p = data.players[pIdx];
+const opt = document.createElement('option');
+opt.value = pIdx;
+opt.textContent = `控え野手${i + 1}: ${p.name}`;
+sel.appendChild(opt);
+});
+data.benchPitchers.forEach((pIdx, i) => {
+const p = data.players[pIdx];
+const opt = document.createElement('option');
+opt.value = pIdx;
+opt.textContent = `控え投手${i + 1}: ${p.name}`;
+sel.appendChild(opt);
+});
+
+if (prev !== '') sel.value = prev;
+}
+
+function renderEditorForm() {
+const pIdx = Number(document.getElementById('editor-select').value || 0);
+const p = data.players[pIdx];
+const container = document.getElementById('editor-cards');
+
+const makeSlider = (label, field, min, max, val, nestedKey = null) => {
+const shownVal = (val === 0 && nestedKey) ? '-' : val;
+return `
+<div class="input-line">
+<label>${label}</label>
+<div class="range-box">
+<input type="range" min="${min}" max="${max}" value="${val}"
+oninput="onSliderChange(${pIdx}, '${field}', Number(this.value), ${nestedKey ? `'${nestedKey}'` : 'null'}, this)">
+<span class="range-num" style="color:${getStatColor(val)}">${shownVal}</span>
+</div>
+</div>
+`;
+};
+
+container.innerHTML = `
+<div class="editor-box">
+<h3>基本情報</h3>
+<div class="input-line">
+<label>選手名</label>
+<input type="text" value="${esc(p.name)}" oninput="onTextChange(${pIdx}, 'name', this.value)">
+</div>
+<div class="input-line">
+<label>投打</label>
+<select onchange="onTextChange(${pIdx}, 'throwHand', this.value)">
+<option value="右" ${p.throwHand==='右'?'selected':''}>右投</option>
+<option value="左" ${p.throwHand==='左'?'selected':''}>左投</option>
+</select>
+<select onchange="onTextChange(${pIdx}, 'batHand', this.value)">
+<option value="右" ${p.batHand==='右'?'selected':''}>右打</option>
+<option value="左" ${p.batHand==='左'?'selected':''}>左打</option>
+<option value="両" ${p.batHand==='両'?'selected':''}>両打</option>
+</select>
+</div>
+<div class="input-line">
+<label>投法</label>
+<select onchange="onTextChange(${pIdx}, 'pitchForm', this.value)">
+${['オーバースロー','スリークォーター','サイドスロー','アンダースロー'].map(f =>
+`<option value="${f}" ${p.pitchForm===f?'selected':''}>${f}</option>`
+).join('')}
+</select>
+</div>
+<div class="input-line">
+<label>特能・メモ</label>
+<input type="text" value="${esc(p.traitText)}" oninput="onTextChange(${pIdx}, 'traitText', this.value)">
+</div>
+</div>
+
+<div class="editor-box">
+<h3>野手能力</h3>
+${makeSlider('長打', 'power', 1, 10, p.power)}
+${makeSlider('ヒ', 'hit', 1, 10, p.hit)}
+${makeSlider('巧打', 'contact', 1, 10, p.contact)}
+${makeSlider('足', 'speed', 1, 10, p.speed)}
+${makeSlider('キャッチ', 'catchAbility', 1, 10, p.catchAbility)}
+${makeSlider('肩力', 'armStrength', 1, 10, p.armStrength)}
+</div>
+
+<div class="editor-box">
+<h3>守備適性</h3>
+${DEF_POSITIONS.map(pos => makeSlider(`適性：${pos}`, 'aptitude', 0, 10, p.aptitude[pos], pos)).join('')}
+</div>
+
+<div class="editor-box">
+<h3>投手・変化球</h3>
+${makeSlider('球速', 'velocity', 1, 10, p.velocity)}
+${makeSlider('コン', 'control', 1, 10, p.control)}
+${makeSlider('スタ', 'stamina', 1, 10, p.stamina)}
+${makeSlider('左変化', 'breaking', 0, 10, p.breaking.left, 'left')}
+${makeSlider('左下変化', 'breaking', 0, 10, p.breaking.downLeft, 'downLeft')}
+${makeSlider('下変化', 'breaking', 0, 10, p.breaking.down, 'down')}
+${makeSlider('右下変化', 'breaking', 0, 10, p.breaking.downRight, 'downRight')}
+${makeSlider('右変化', 'breaking', 0, 10, p.breaking.right, 'right')}
+</div>
+`;
+}
+
+function onTextChange(pIdx, field, val) {
+data.players[pIdx][field] = val;
+populateEditorOptions();
+}
+
+function onSliderChange(pIdx, field, val, nestedKey, inputEl) {
+if (nestedKey) {
+data.players[pIdx][field][nestedKey] = val;
+} else {
+data.players[pIdx][field] = val;
+}
+const numSpan = inputEl.nextElementSibling;
+numSpan.textContent = (val === 0 && nestedKey) ? '-' : val;
+numSpan.style.color = getStatColor(val);
+}
+
+function esc(str) {
+return String(str || '')
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;');
+}
+
+renderOrderView();
+</script>
+</body>
+</html>
