@@ -94,7 +94,7 @@ gap: 6px;
 /* ミニグラウンド */
 .field-box {
 position: relative;
-width: 118px;
+width: 114px;
 height: 102px;
 background: #2c8a32;
 border: 1.5px solid #9be09f;
@@ -104,22 +104,22 @@ flex-shrink: 0;
 }
 .field-infield-dirt {
 position: absolute;
-width: 68px;
-height: 68px;
+width: 66px;
+height: 66px;
 background: #c89662;
 transform: rotate(45deg);
 bottom: -21px;
-left: 23px;
+left: 22px;
 border: 1.5px solid #f5f5f5;
 }
 .field-infield-grass {
 position: absolute;
-width: 38px;
-height: 38px;
+width: 36px;
+height: 36px;
 background: #2c8a32;
 transform: rotate(45deg);
 bottom: -6px;
-left: 38px;
+left: 37px;
 }
 .field-apt-pin {
 position: absolute;
@@ -140,7 +140,7 @@ text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 border-color: #ff4d4d;
 }
 
-/* 上部右側ボタン群（大きく押しやすいサイズ） */
+/* 上部右側ボタン群 */
 .top-actions {
 display: flex;
 flex-direction: column;
@@ -148,16 +148,18 @@ align-items: stretch;
 justify-content: center;
 gap: 6px;
 flex: 1;
-max-width: 240px;
+min-width: 0;
 }
 .top-actions-row {
 display: flex;
 justify-content: flex-end;
-gap: 6px;
+gap: 5px;
 }
 .top-actions-row .ui-btn {
 flex: 1;
 text-align: center;
+padding: 8px 6px;
+font-size: 12px;
 }
 .ui-btn {
 padding: 8px 11px;
@@ -177,6 +179,9 @@ transform: translateY(1px);
 }
 .ui-btn.btn-save {
 background: linear-gradient(180deg, #39a845, #1e6926);
+}
+.ui-btn.btn-code {
+background: linear-gradient(180deg, #2563eb, #1e3a8a);
 }
 .ui-btn.btn-reset {
 background: linear-gradient(180deg, #e04836, #992214);
@@ -504,7 +509,7 @@ font-weight: bold;
 text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
 
-/* 守備位置バッジ（押しやすい大きさに拡大） */
+/* 守備位置バッジ */
 .pos-tag {
 width: 30px;
 height: 28px;
@@ -554,7 +559,7 @@ line-height: 1;
 .dot-warn { background: #ffe600; color: #000; }
 .dot-danger { background: #ff1e38; color: #fff; }
 
-/* 下部バー（大きめのボタンを配置） */
+/* 下部バー */
 .footer-bar {
 height: 40px;
 flex-shrink: 0;
@@ -588,6 +593,85 @@ font-size: 13px;
 font-weight: bold;
 transform: translate(-50%, -130%);
 box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+}
+
+/* ==================== 保存コード共有モーダル ==================== */
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.75);
+display: none;
+align-items: center;
+justify-content: center;
+z-index: 10000;
+padding: 14px;
+}
+.modal-overlay.show {
+display: flex;
+}
+.modal-card {
+width: 100%;
+max-width: 440px;
+background: #1e2620;
+border: 2px solid #74b87a;
+border-radius: 10px;
+padding: 14px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.75);
+}
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid #3c5740;
+padding-bottom: 6px;
+}
+.modal-header h2 {
+font-size: 15px;
+color: #ffe600;
+}
+.modal-section {
+display: flex;
+flex-direction: column;
+gap: 5px;
+}
+.modal-section label {
+font-size: 12px;
+font-weight: bold;
+color: #d9f2dc;
+}
+.modal-textarea {
+width: 100%;
+height: 68px;
+background: #101611;
+color: #f8fafc;
+border: 1.5px solid #64748b;
+border-radius: 6px;
+padding: 7px;
+font-size: 12px;
+font-family: monospace;
+resize: none;
+user-select: text;
+-webkit-user-select: text;
+}
+.modal-btn-row {
+display: flex;
+gap: 8px;
+}
+.modal-btn-row .ui-btn {
+flex: 1;
+text-align: center;
+padding: 9px 10px;
+font-size: 13px;
+}
+.modal-msg {
+font-size: 12px;
+color: #a3e635;
+min-height: 16px;
+font-weight: bold;
+text-align: center;
 }
 
 /* ==================== 選手能力入力画面 ==================== */
@@ -661,6 +745,8 @@ color: #fff;
 border: 1px solid #64748b;
 border-radius: 4px;
 font-size: 14px;
+user-select: text;
+-webkit-user-select: text;
 }
 .range-box {
 flex: 1;
@@ -701,6 +787,7 @@ text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 <div class="top-actions">
 <div class="top-actions-row">
 <button class="ui-btn btn-save" onclick="saveState(event)">保存</button>
+<button class="ui-btn btn-code" onclick="openShareModal(event)">保存コード</button>
 <button class="ui-btn btn-reset" onclick="resetState(event)">リセット</button>
 </div>
 <div class="top-actions-row">
@@ -742,15 +829,47 @@ text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 </div>
 <div style="display:flex; gap:6px;">
 <button class="ui-btn btn-save" onclick="saveState()">保存</button>
+<button class="ui-btn btn-code" onclick="openShareModal()">保存コード</button>
 <button class="ui-btn" onclick="switchView('order')">オーダー画面へ</button>
 </div>
 </div>
 <div class="editor-cards" id="editor-cards"></div>
 </div>
 
+<!-- ==================== 保存コード発行・読み込みモーダル ==================== -->
+<div class="modal-overlay" id="share-modal" onclick="closeShareModalOnBg(event)">
+<div class="modal-card">
+<div class="modal-header">
+<h2>保存コードの発行・読み込み</h2>
+<button class="ui-btn" style="padding:4px 10px; font-size:12px;" onclick="closeShareModal()">閉じる</button>
+</div>
+
+<div class="modal-section">
+<label>① 現在のオーダーの保存コード（コピーして共有）</label>
+<textarea class="modal-textarea" id="export-code-box" readonly onclick="this.select()"></textarea>
+<div class="modal-btn-row">
+<button class="ui-btn btn-save" onclick="copyShareCode()">コードをコピー</button>
+<button class="ui-btn btn-code" onclick="copyShareUrl()">共有URLをコピー</button>
+</div>
+</div>
+
+<div class="modal-section">
+<label>② 保存コードを読み込む（貼り付けて復元）</label>
+<textarea class="modal-textarea" id="import-code-box" placeholder="ここに保存コードを貼り付け"></textarea>
+<div class="modal-btn-row">
+<button class="ui-btn btn-active" onclick="importShareCode()">コードを読み込む</button>
+</div>
+</div>
+
+<div class="modal-msg" id="modal-status-msg"></div>
+</div>
+</div>
+
 <div id="floating-ghost"></div>
 
 <script>
+const STORAGE_KEY = 'order_sim_v8';
+
 // 1〜5: 薄紫系, 6: 黄緑系, 7: 黄色系, 8: オレンジ系, 9: 赤〜朱色系, 10: 赤〜オレンジ目立つ表示
 function getStatColor(val) {
 if (val === '-' || val === 0 || val === null || val === undefined) return '#64748b';
@@ -776,6 +895,8 @@ const FIELD_COORDS = {
 '中': { left: '50%', top: '16%' },
 '右': { left: '80%', top: '24%' }
 };
+
+const PITCH_FORMS = ['オーバースロー', 'スリークォーター', 'サイドスロー', 'アンダースロー'];
 
 function makeBlankPlayer(id) {
 return {
@@ -822,7 +943,127 @@ benchPitchers: [17, 18, 19, 20]
 };
 }
 
-let data = loadSavedData() || makeInitialData();
+// ==================== 保存コード エンコード / デコード ====================
+function encodeOrderData(obj) {
+// コンパクト配列形式に変換して文字数を抑える
+const compact = [
+1, // version
+obj.starters,
+obj.starterPos.map(pos => DEF_POSITIONS.indexOf(pos)),
+obj.benchFielders,
+obj.benchPitchers,
+obj.players.map(p => [
+p.name || '',
+p.throwHand === '左' ? 1 : 0,
+p.batHand === '左' ? 1 : (p.batHand === '両' ? 2 : 0),
+p.power,
+p.hit,
+p.contact,
+p.speed,
+p.catchAbility,
+p.armStrength,
+DEF_POSITIONS.map(pos => p.aptitude[pos]),
+Math.max(0, PITCH_FORMS.indexOf(p.pitchForm)),
+p.velocity,
+p.control,
+p.stamina,
+[p.breaking.left, p.breaking.downLeft, p.breaking.down, p.breaking.downRight, p.breaking.right],
+p.traitText || ''
+])
+];
+const json = JSON.stringify(compact);
+const bytes = new TextEncoder().encode(json);
+let bin = '';
+for (let i = 0; i < bytes.length; i++) {
+bin += String.fromCharCode(bytes[i]);
+}
+// URLセーフBase64
+const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+return 'DYNA1-' + b64;
+}
+
+function decodeOrderData(codeStr) {
+const trimmed = String(codeStr || '').trim();
+if (!trimmed.startsWith('DYNA1-')) {
+throw new Error('無効な保存コード形式です');
+}
+let b64 = trimmed.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+while (b64.length % 4 !== 0) b64 += '=';
+const bin = atob(b64);
+const bytes = new Uint8Array(bin.length);
+for (let i = 0; i < bin.length; i++) {
+bytes[i] = bin.charCodeAt(i);
+}
+const json = new TextDecoder().decode(bytes);
+const compact = JSON.parse(json);
+if (!Array.isArray(compact) || compact[0] !== 1 || compact[5].length !== 21) {
+throw new Error('保存コードの中身が不正です');
+}
+
+const players = compact[5].map((arr, idx) => {
+const apt = {};
+DEF_POSITIONS.forEach((pos, pIdx) => {
+apt[pos] = Number(arr[9][pIdx] ?? 1);
+});
+const br = arr[14] || [1, 1, 1, 1, 1];
+return {
+id: 'player_' + idx,
+name: String(arr[0] || ''),
+throwHand: arr[1] === 1 ? '左' : '右',
+batHand: arr[2] === 1 ? '左' : (arr[2] === 2 ? '両' : '右'),
+power: Number(arr[3] || 1),
+hit: Number(arr[4] || 1),
+contact: Number(arr[5] || 1),
+speed: Number(arr[6] || 1),
+catchAbility: Number(arr[7] || 1),
+armStrength: Number(arr[8] || 1),
+aptitude: apt,
+pitchForm: PITCH_FORMS[arr[10]] || 'オーバースロー',
+velocity: Number(arr[11] || 1),
+control: Number(arr[12] || 1),
+stamina: Number(arr[13] || 1),
+breaking: {
+left: Number(br[0] ?? 1),
+downLeft: Number(br[1] ?? 1),
+down: Number(br[2] ?? 1),
+downRight: Number(br[3] ?? 1),
+right: Number(br[4] ?? 1)
+},
+traitText: String(arr[15] || '')
+};
+});
+
+return {
+players,
+starters: compact[1].map(Number),
+starterPos: compact[2].map(i => DEF_POSITIONS[i] || 'P'),
+benchFielders: compact[3].map(Number),
+benchPitchers: compact[4].map(Number)
+};
+}
+
+function loadInitialOrUrlData() {
+// URLパラメータ ?code=... がある場合は優先して読み込む
+try {
+const params = new URLSearchParams(window.location.search);
+const urlCode = params.get('code');
+if (urlCode) {
+const decoded = decodeOrderData(urlCode);
+localStorage.setItem(STORAGE_KEY, JSON.stringify(decoded));
+return decoded;
+}
+} catch (err) {
+console.warn('URLコードの読み込みに失敗:', err);
+}
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+return raw ? JSON.parse(raw) : makeInitialData();
+} catch (err) {
+return makeInitialData();
+}
+}
+
+let data = loadInitialOrUrlData();
 let listMode = 'fielder';
 let defMode = false;
 let selectedSlot = null;
@@ -831,19 +1072,10 @@ let displayedCards = [];
 let pointerDrag = null;
 let longPressTimer = null;
 
-function loadSavedData() {
-try {
-const raw = localStorage.getItem('order_sim_v7');
-return raw ? JSON.parse(raw) : null;
-} catch (err) {
-return null;
-}
-}
-
 function saveState(e) {
 if (e) e.stopPropagation();
-localStorage.setItem('order_sim_v7', JSON.stringify(data));
-alert('保存しました。');
+localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+alert('ブラウザに保存しました。他の端末と共有するには「保存コード」を使ってください。');
 }
 
 function resetState(e) {
@@ -853,8 +1085,83 @@ data = makeInitialData();
 selectedSlot = null;
 selectedPosIdx = null;
 displayedCards = [];
-localStorage.removeItem('order_sim_v7');
+localStorage.removeItem(STORAGE_KEY);
 renderOrderView();
+}
+
+// ==================== 保存コードモーダル操作 ====================
+function openShareModal(e) {
+if (e) e.stopPropagation();
+const code = encodeOrderData(data);
+document.getElementById('export-code-box').value = code;
+document.getElementById('import-code-box').value = '';
+document.getElementById('modal-status-msg').textContent = '';
+document.getElementById('share-modal').classList.add('show');
+}
+
+function closeShareModal() {
+document.getElementById('share-modal').classList.remove('show');
+}
+
+function closeShareModalOnBg(e) {
+if (e.target.id === 'share-modal') closeShareModal();
+}
+
+async function copyTextSafe(text) {
+try {
+await navigator.clipboard.writeText(text);
+return true;
+} catch (err) {
+const tmp = document.createElement('textarea');
+tmp.value = text;
+document.body.appendChild(tmp);
+tmp.select();
+const ok = document.execCommand('copy');
+document.body.removeChild(tmp);
+return ok;
+}
+}
+
+async function copyShareCode() {
+const code = document.getElementById('export-code-box').value;
+const ok = await copyTextSafe(code);
+document.getElementById('modal-status-msg').textContent = ok
+? '保存コードをコピーしました！'
+: 'コピーに失敗しました。枠内を長押ししてコピーしてください。';
+}
+
+async function copyShareUrl() {
+const code = document.getElementById('export-code-box').value;
+const baseUrl = window.location.origin + window.location.pathname;
+const shareUrl = `${baseUrl}?code=${encodeURIComponent(code)}`;
+const ok = await copyTextSafe(shareUrl);
+document.getElementById('modal-status-msg').textContent = ok
+? '共有用URLをコピーしました！開くだけでオーダーが復元されます。'
+: 'URLのコピーに失敗しました。';
+}
+
+function importShareCode() {
+const rawCode = document.getElementById('import-code-box').value;
+if (!rawCode.trim()) {
+document.getElementById('modal-status-msg').textContent = '保存コードを入力してください。';
+return;
+}
+try {
+data = decodeOrderData(rawCode);
+localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+selectedSlot = null;
+selectedPosIdx = null;
+displayedCards = [];
+renderOrderView();
+if (document.getElementById('editor-view').style.display === 'block') {
+populateEditorOptions();
+renderEditorForm();
+}
+document.getElementById('export-code-box').value = encodeOrderData(data);
+document.getElementById('modal-status-msg').textContent = '保存コードからオーダーを読み込みました！';
+} catch (err) {
+document.getElementById('modal-status-msg').textContent = 'コードが正しくありません。前後の欠けがないか確認してください。';
+}
 }
 
 function dummyBtn() {}
@@ -1481,7 +1788,7 @@ container.innerHTML = `
 <div class="input-line">
 <label>投法</label>
 <select onchange="onTextChange(${pIdx}, 'pitchForm', this.value)">
-${['オーバースロー','スリークォーター','サイドスロー','アンダースロー'].map(f =>
+${PITCH_FORMS.map(f =>
 `<option value="${f}" ${p.pitchForm===f?'selected':''}>${f}</option>`
 ).join('')}
 </select>
